@@ -6,21 +6,21 @@
 
 class String {
 public:
-    String() : size_(0), capacity_(8), data_(new char[capacity_]) {
+    String() : size_(0), capacity_(8), data_(new char[capacity_ + 1]) {
         data_[size_] = '\0';
     }
-    String(size_t amount, char ch) : size_(amount), capacity_(size_ == 0 ? 2 : size_ * 2), data_(new char[capacity_]) {
+    String(size_t amount, char ch) : size_(amount), capacity_(size_ == 0 ? 2 : size_ * 2), data_(new char[capacity_ + 1]) {
         std::memset(data_, ch, size_);
         data_[size_] = '\0';
     }
     String(const char* str) {
         size_ = std::strlen(str);
         capacity_ = size_ == 0 ? 2 : size_ * 2;
-        data_ = new char[capacity_];
+        data_ = new char[capacity_ + 1];
         std::copy(str, str + size_, data_);
         data_[size_] = '\0';
     }
-    String(const String& other) : size_(other.size_), capacity_(other.capacity_), data_(new char[capacity_]) {
+    String(const String& other) : size_(other.size_), capacity_(other.capacity_), data_(new char[capacity_ + 1]) {
         std::copy(other.data_, other.data_ + size_ + 1, data_);
     }
 
@@ -36,15 +36,6 @@ public:
         swap(tmp);
         return *this;
     }
-    String& operator =(const char* str) {
-        String other(str);
-        if(this == &other) {
-            return *this;
-        }
-        String tmp(other);
-        swap(tmp);
-        return *this;
-    }
 
     char& operator [](size_t idx) {
         return data_[idx];
@@ -53,82 +44,18 @@ public:
         return data_[idx];
     }
 
-    bool operator ==(const String& other) const {
-        if(size_ != other.size_) {
-            return false;
-        }
-        for(size_t i = 0; i < size_; i++) {
-            if(data_[i] != other.data_[i]) {
-                return false;
-            }
-        }
-        return true;
-    }
-    bool operator <(const String& other) const {
-        size_t len = std::min(size_, other.size_);
-        for(size_t i = 0; i < len; i++) {
-            if(data_[i] != other.data_[i]) {
-                return data_[i] < other.data_[i];
-            }
-        }
-        return size_ < other.size_;
-    }
-    bool operator <(const char* str) const {
-        String other = str;
-        return *this < other;
-    }
-    friend bool operator <(const char* ls, const String& rs) {
-        String lstr = ls;
-        return lstr < rs;
-    }
-    bool operator >(const String& other) const {
-        return other < *this;
-    }
-    bool operator >(const char* str) const {
-        String other = str;
-        return *this > other;
-    }
-    friend bool operator >(const char* ls, const String& rs) {
-        String lstr = ls;
-        return lstr > rs;
-    }
-    bool operator <=(const String& other) const {
-        return *this < other || *this == other;
-    }
-    bool operator <=(const char* str) const {
-        String other = str;
-        return *this < other || *this == other;
-    }
-    friend bool operator <=(const char* ls, const String& rs) {
-        String lstr = ls;
-        return lstr <= rs;
-    }
-    bool operator >=(const String& other) const {
-        return *this > other || *this == other;
-    }
-    bool operator >=(const char* str) const {
-        String other = str;
-        return *this > other || *this == other;
-    }
-    friend bool operator >=(const char* ls, const String& rs) {
-        String lstr = ls;
-        return lstr >= rs;
-    }
-
-    String& PushBack(char ch) {
-        if(size_ + 1 >= capacity_) {
+    void PushBack(char ch) {
+        if(size_ >= capacity_) {
             realloc();
         }
         data_[size_++] = ch;
         data_[size_] = '\0';
-        return *this;
     }
-    String& PopBack() {
+    void PopBack() {
         if(size_ == 0) {
-            return *this;
+            return;
         }
         data_[--size_] = '\0';
-        return *this;
     }
 
     char& Back() {
@@ -142,71 +69,6 @@ public:
     }
     const char& Front() const {
         return data_[0];
-    }
-
-    String& operator +=(char ch) {
-        this->PushBack(ch);
-        return *this;
-    }
-    String& operator +=(const String& other) {
-        size_t new_size = size_ + other.size_;
-        if (new_size >= capacity_) {
-            size_t new_cap = (capacity_ < 2) ? 2 : capacity_;
-            while (new_cap <= new_size) {
-                new_cap *= 2;
-            }
-            char* new_data = new char[new_cap];
-            std::copy(data_, data_ + size_, new_data);
-            delete[] data_;
-            data_ = new_data;
-            capacity_ = new_cap;
-        }
-        std::copy(other.data_, other.data_ + other.size_ + 1, data_ + size_);
-        size_ = new_size;
-        return *this;
-    }
-    String& operator +=(const char* tmp) {
-        String other(tmp);
-        *this += other;
-        return *this;
-    }
-
-    String operator +(char ch) const {
-        String res = *this;
-        res += ch;
-        return res;
-    }
-    friend String operator +(char ch, const String& rs) {
-        String res = rs;
-        size_t new_size = res.Size() + 1;
-        if(new_size == res.Capacity()) {
-            res.realloc();
-        }
-        char* new_data = new char[res.Capacity()];
-        new_data[0] = ch;
-        for(size_t i = 1; i < new_size; i++) {
-            new_data[i] = res.data_[i - 1];
-        }
-        new_data[new_size] = '\0';
-        delete[] res.data_;
-        res.data_ = new_data;
-        res.size_ = new_size;
-        return res;
-    }
-    String operator +(const String& other) const {
-        String res = *this;
-        res += other;
-        return res;
-    }
-    friend String operator +(const String& ls, const char* rs) {
-        String res = ls;
-        res += rs;
-        return res;
-    }
-    friend String operator +(const char* ls, String& rs) {
-        String res = ls;
-        res += rs;
-        return res;
     }
 
     size_t Find(const String& substr) const {
@@ -228,10 +90,6 @@ public:
         }
         return this->Length();
     }
-    size_t Find(const char* str) const {
-        String substr = str;
-        return Find(substr);
-    }
     size_t Rfind(const String& substr) const {
         int len = substr.Size();
         if(len > size_) {
@@ -251,12 +109,11 @@ public:
         }
         return this->Length();
     }
-    size_t Rfind(const char* str) const {
-        String substr = str;
-        return Rfind(substr);
-    }
 
     String Substr(size_t start, size_t cnt) const {
+        if(start >= size_) {
+            throw std::out_of_range("String: pos out of range!");
+        }
         if (start + cnt > size_) {
             cnt = size_ - start;
         }
@@ -270,52 +127,39 @@ public:
         return size_ == 0;
     }
 
-    String& Clear() {
+    void Clear() {
         size_ = 0;
         data_[size_] = '\0';
-        return *this;
     }
 
-    String& ShrinkToFit() {
+    void ShrinkToFit() {
         if(size_ + 1 == capacity_) {
-            return *this;
+            return;
         }
         if(size_ == 0) {
             delete[] data_;
-            capacity_ = 1;
-            data_ = new char[capacity_]{'\0'};
+            capacity_ = 0;
+            data_ = new char[capacity_ + 1]{'\0'};
         } else {
-            size_t new_cap = size_ + 1;
-            char* new_data = new char[new_cap];
+            size_t new_cap = size_;
+            char* new_data = new char[new_cap + 1];
             std::copy(data_, data_ + size_ + 1, new_data);
             delete[] data_;
             data_ = new_data;
             capacity_ = new_cap;
         }
-        return *this;
     }
 
-    friend std::ostream& operator <<(std::ostream& os, const String& str) {
-        if (str.data_) {
-            os.write(str.data_, str.size_);
-        }
-        return os;
-    }
-
-    friend std::istream& operator>>(std::istream& is, String& str) {
-        str.Clear();
-        char ch;
-        if (is >> ch) {
-            str.PushBack(ch);
-            while (is.get(ch) && !std::isspace(static_cast<unsigned char>(ch))) {
-                str.PushBack(ch);
-            }
-        }
-        return is;
-    }
-
-    char* Data() const {
+    char* Data() {
         return data_;
+    }
+
+    const char* Data() const {
+        return data_;
+    }
+
+    void setData(char* data_) {
+        this->data_ = data_;
     }
 
     size_t Length() const {
@@ -326,9 +170,17 @@ public:
         return size_;
     }
 
-    size_t Capacity() const {
-        return capacity_ - 1;
+    void setSize(size_t size_) {
+        this->size_ = size_;
     }
+
+    size_t Capacity() const {
+        return capacity_;
+    }
+
+    void setCapacity(size_t capacity_) {
+        this->capacity_ = capacity_;
+    } 
 private:
     size_t size_;
     size_t capacity_;
@@ -342,10 +194,102 @@ private:
 
     void realloc() {
         size_t new_cap = (capacity_ < 2) ? 2 : capacity_ * 2;
-        char* new_data = new char[new_cap];
+        char* new_data = new char[new_cap + 1];
         std::copy(data_, data_ + size_ + 1, new_data);
         delete[] data_;
         data_ = new_data;
         capacity_ = new_cap;      
     }
 };
+
+inline bool operator ==(const String& ls, const String& rs) {
+    if(ls.Size() != rs.Size()) {
+        return false;
+    }
+    for(size_t i = 0; i < ls.Size(); i++) {
+        if(ls.Data()[i] != rs.Data()[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+inline bool operator <(const String& ls, const String& rs) {
+    size_t len = std::min(ls.Size(), rs.Size());
+    for(size_t i = 0; i < len; i++) {
+        if(ls.Data()[i] != rs.Data()[i]) {
+            return ls.Data()[i] < rs.Data()[i];
+        }
+    }
+    return ls.Size() < rs.Size();
+}
+
+inline bool operator >(const String& ls, const String& rs) {
+    return rs < ls;
+}
+
+inline bool operator <=(const String& ls, const String& rs) {
+    return ls < rs || ls == rs;
+}
+inline bool operator >=(const String& ls, const String& rs) {
+    return ls > rs || ls == rs;
+}
+
+inline String& operator +=(String& ls, char ch) {
+    ls.PushBack(ch);
+    return ls;
+}
+
+inline String& operator +=(String& ls, const String& rs) {
+    size_t new_size = ls.Size() + rs.Size();
+    if (new_size >= ls.Capacity()) {
+        size_t new_cap = (ls.Capacity() < 2) ? 2 : ls.Capacity();
+        while (new_cap <= new_size) {
+            new_cap *= 2;
+        }
+        char* new_data = new char[new_cap + 1];
+        std::copy(ls.Data(), ls.Data() + ls.Size() + 1, new_data);
+        delete[] ls.Data();
+        ls.setData(new_data);
+        ls.setCapacity(new_cap);
+    }
+    std::copy(rs.Data(), rs.Data() + rs.Size() + 1, ls.Data()+ ls.Size());
+    ls.setSize(new_size);
+    return ls;
+}
+
+
+inline String operator +(const String& ls, char ch) {
+    String res = ls;
+    res += ch;
+    return res;
+}
+inline String operator +(char ch, const String& rs) {
+    String res(1, ch);
+    res += rs;
+    return res;
+}
+inline String operator +(const String& ls, const String& rs) {
+    String res = ls;
+    res += rs;
+    return res;
+}
+
+inline std::ostream& operator <<(std::ostream& os, const String& str) {
+    if (str.Data()) {
+        os.write(str.Data(), str.Size());
+    }
+    return os;
+}
+
+inline std::istream& operator>>(std::istream& is, String& str) {
+    str.Clear();
+    char ch;
+    if (is >> ch) {
+        str.PushBack(ch);
+        while (is.get(ch) && !std::isspace(static_cast<unsigned char>(ch))) {
+            str.PushBack(ch);
+        }
+    }
+    return is;
+}
