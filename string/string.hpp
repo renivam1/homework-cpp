@@ -71,6 +71,28 @@ public:
         return data_[0];
     }
 
+    String& operator +=(char ch) {
+        PushBack(ch);
+        return *this;
+    }
+    String& operator +=(const String& other) {
+        size_t new_size = Size() + other.Size();
+        if (new_size >= Capacity()) {
+            size_t new_cap = (Capacity() < 2) ? 2 : Capacity();
+            while (new_cap <= new_size) {
+                new_cap *= 2;
+            }
+            char* new_data = new char[new_cap + 1];
+            std::copy(data_, data_ + Size() + 1, new_data);
+            delete[] data_;
+            data_ = new_data;
+            capacity_ = new_cap;
+        }
+        std::copy(other.Data(), other.Data() + other.Size() + 1, data_ + Size());
+        size_ = new_size;
+        return *this;
+    }
+
     size_t Find(const String& substr) const {
         int len = substr.Size();
         if(len > size_) {
@@ -112,7 +134,7 @@ public:
 
     String Substr(size_t start, size_t cnt) const {
         if(start >= size_) {
-            throw std::out_of_range("String: pos out of range!");
+            return String();
         }
         if (start + cnt > size_) {
             cnt = size_ - start;
@@ -158,10 +180,6 @@ public:
         return data_;
     }
 
-    void setData(char* data_) {
-        this->data_ = data_;
-    }
-
     size_t Length() const {
         return size_;
     }
@@ -170,16 +188,8 @@ public:
         return size_;
     }
 
-    void setSize(size_t size_) {
-        this->size_ = size_;
-    }
-
     size_t Capacity() const {
         return capacity_;
-    }
-
-    void setCapacity(size_t capacity_) {
-        this->capacity_ = capacity_;
     } 
 private:
     size_t size_;
@@ -234,30 +244,6 @@ inline bool operator <=(const String& ls, const String& rs) {
 inline bool operator >=(const String& ls, const String& rs) {
     return ls > rs || ls == rs;
 }
-
-inline String& operator +=(String& ls, char ch) {
-    ls.PushBack(ch);
-    return ls;
-}
-
-inline String& operator +=(String& ls, const String& rs) {
-    size_t new_size = ls.Size() + rs.Size();
-    if (new_size >= ls.Capacity()) {
-        size_t new_cap = (ls.Capacity() < 2) ? 2 : ls.Capacity();
-        while (new_cap <= new_size) {
-            new_cap *= 2;
-        }
-        char* new_data = new char[new_cap + 1];
-        std::copy(ls.Data(), ls.Data() + ls.Size() + 1, new_data);
-        delete[] ls.Data();
-        ls.setData(new_data);
-        ls.setCapacity(new_cap);
-    }
-    std::copy(rs.Data(), rs.Data() + rs.Size() + 1, ls.Data()+ ls.Size());
-    ls.setSize(new_size);
-    return ls;
-}
-
 
 inline String operator +(const String& ls, char ch) {
     String res = ls;
