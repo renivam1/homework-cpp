@@ -23,6 +23,11 @@ public:
     String(const String& other) : size_(other.size_), capacity_(other.capacity_), data_(new char[capacity_ + 1]) {
         std::copy(other.data_, other.data_ + size_ + 1, data_);
     }
+    String(const String& other, size_t start, size_t cnt): size_(cnt), capacity_(cnt == 0 ? 2 : cnt * 2),
+     data_(new char[capacity_ + 1]) {
+        std::copy(other.data_ + start, other.data_ + start + cnt, data_);
+        data_[cnt] = '\0';
+     }
 
     ~String() {
         delete[] data_;
@@ -139,10 +144,7 @@ public:
         if (start + cnt > size_) {
             cnt = size_ - start;
         }
-        String res(cnt, '\0');
-        std::copy(data_ + start, data_ + start + cnt, res.data_);
-        res.data_[cnt] = '\0';
-        return res;
+        return String(*this, start, cnt);
     }
 
     bool Empty() const {
